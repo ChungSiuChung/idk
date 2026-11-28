@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>美債股市研究室</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="titlebar"><span>美債股市研究室</span><span class="titlebar-right">LOCAL RESEARCH WORKSPACE</span></div>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23L12 15L18 18L27 7M5 27H27"/></svg></div><div><strong>美債股市研究室</strong><span>TREASURY / EQUITY LAB</span></div></div>
+    <div class="side-label">研究工作區</div>
+    <nav aria-label="研究頁面">
+      <button class="nav-button active" data-view="overview"><span class="nav-icon">◫</span>走勢總覽<span class="nav-arrow">↗</span></button>
+      <button class="nav-button" data-view="relations"><span class="nav-icon">⌁</span>關聯研究</button>
+      <button class="nav-button" data-view="curve"><span class="nav-icon">∿</span>收益率曲線</button>
+      <button class="nav-button" data-view="data"><span class="nav-icon">▤</span>數據明細</button>
+    </nav>
+    <div class="side-divider"></div>
+    <div class="side-label">美國三大指數 <span>收市值</span></div>
+    <div id="equity-select" class="equity-select"></div>
+    <div class="side-label tenor-label">美債收益率 <span>11 個年期</span></div>
+    <div id="yield-select" class="yield-select"></div>
+    <p class="side-hint">可選多個年期，比較利率曲線不同位置的變化。</p>
+    <div class="sidebar-bottom"><div class="source-label"><i id="connection-dot"></i><span id="connection-text">準備連接 FRED</span></div><button id="method-button" class="text-button">數據來源與計算說明 <span>↗</span></button><small>免費每日資料 · 本機儲存</small></div>
+  </aside>
+  <main>
+    <header class="page-header">
+      <div><div class="eyebrow">US MARKETS <span>/</span> RESEARCH</div><h1 id="page-title">股市與利率走勢</h1><p id="page-subtitle">把三大指數與美債收益率放在同一段時間觀察。</p></div>
+      <div class="header-actions"><div class="as-of"><i></i><span id="as-of">正在取得每日資料</span></div><div class="action-row"><button id="refresh-button" class="button secondary"><span class="refresh-icon">↻</span> 更新資料</button><button id="export-button" class="button primary" disabled><span>↓</span> 匯出 CSV</button></div></div>
+    </header>
+    <div id="notice" class="notice" hidden role="status"></div>
+    <section class="range-bar" aria-label="日期範圍">
+      <div class="range-presets" id="range-presets"><button data-range="1M">1M</button><button data-range="3M">3M</button><button data-range="6M">6M</button><button data-range="1Y" class="active">1Y</button><button data-range="3Y">3Y</button><button data-range="5Y">5Y</button><button data-range="10Y">10Y</button><button data-range="ALL">全部</button></div>
+      <div class="date-range"><label>由 <input type="date" id="start-date" aria-label="開始日期"></label><span class="date-separator">—</span><label>至 <input type="date" id="end-date" aria-label="結束日期"></label></div>
+    </section>
+    <div class="coverage-row"><span id="coverage">下載後顯示實際可用期間</span><span>美國交易日 · 每日資料</span></div>
+
+    <section id="view-overview" class="view active">
+      <div id="metric-cards" class="metric-cards"></div>
+      <article class="panel overview-panel">
+        <div class="panel-heading"><div><h2>同期間走勢比較</h2><p>指數以期初 = 100；收益率以獨立座標呈現。</p></div><div class="chart-controls"><label class="check-control"><input type="checkbox" id="moving-average">20 期均線</label><select id="yield-display" aria-label="收益率顯示方式"><option value="level">收益率水準 %</option><option value="change">期內變化 bp</option></select></div></div>
+        <div id="overview-chart" class="chart tall-chart"><div class="chart-placeholder"><div class="loading-line"></div><strong>正在取得市場資料</strong><span>首次開啟會下載並儲存免費歷史資料。</span></div></div>
+        <div class="panel-footer"><span><i class="legend-dot stock-dot"></i>指數價格表現，不包含股息</span><span><i class="legend-dot yield-dot"></i>收益率不是債券價格；1 bp = 0.01 個百分點</span></div>
+      </article>
+      <div class="overview-bottom"><article class="panel compact-panel"><div class="panel-heading"><div><h2>本期關聯概況</h2><p id="overview-relation-label">指數報酬率 × 收益率變動</p></div><span class="small-badge">PEARSON r</span></div><div id="overview-correlations" class="correlation-bars"></div><button id="explore-relations" class="text-button explore-button">開啟滾動相關性與領先／落後研究 <span>→</span></button></article><article class="panel compact-panel"><div class="panel-heading"><div><h2>10 年 − 2 年利差</h2><p>正值表示長期利率高於短期；負值為倒掛。</p></div></div><div id="spread-chart" class="chart spread-chart"></div></article></div>
+    </section>
+
+    <section id="view-relations" class="view">
+      <div class="research-controls"><label>研究年期 <select id="research-yield"></select></label><label>比較指數 <select id="research-equity"></select></label><label>滾動視窗 <select id="rolling-window"><option value="30">30 個變化區間</option><option value="60" selected>60 個變化區間</option><option value="120">120 個變化區間</option><option value="252">252 個變化區間</option></select></label></div>
+      <div id="relation-metrics" class="relation-metrics"></div>
+      <article class="panel"><div class="panel-heading"><div><h2>相關性會隨時間改變</h2><p id="rolling-description">Pearson 滾動相關係數，範圍 −1 至 +1。</p></div><span class="small-badge">ROLLING CORRELATION</span></div><div id="rolling-chart" class="chart medium-chart"></div></article>
+      <div class="two-panels"><article class="panel"><div class="panel-heading"><div><h2>利率變動與指數報酬</h2><p>每個點代表一個共同觀測日期之間的變化。</p></div></div><div id="scatter-chart" class="chart medium-chart"></div></article><article class="panel"><div class="panel-heading"><div><h2>哪個市場先發生變化？</h2><p>正位移：利率在前；負位移：指數在前。</p></div></div><div id="lag-chart" class="chart medium-chart"></div></article></div>
+      <article class="panel"><div class="panel-heading"><div><h2>跨市場相關矩陣</h2><p>使用指數報酬率及美債收益率變動，非價格水準。</p></div></div><div id="matrix-chart" class="chart matrix-chart"></div><div class="panel-footer">相關性與最強位移屬描述性統計，不代表因果，也未經預測或交易回測。</div></article>
+    </section>
+
+    <section id="view-curve" class="view">
+      <div class="research-controls"><label>觀察日期 <input type="date" id="curve-date"></label><label>比較日期 <input type="date" id="curve-compare"></label><span class="control-note">非資料日期會回溯至最近有效日期，缺失年期不補值。</span></div>
+      <div id="curve-metrics" class="relation-metrics"></div>
+      <article class="panel"><div class="panel-heading"><div><h2>從短期到長期，利率如何分布？</h2><p id="curve-description">11 個標準年期的名義美債收益率。</p></div><span class="small-badge">YIELD CURVE</span></div><div id="curve-chart" class="chart curve-chart"></div><div class="panel-footer">使用全部可用年期；某年期缺值時不補值。這是基準收益率曲線，非單隻債券報價。</div></article>
+      <article class="panel curve-table-panel"><div class="panel-heading"><h2>各年期比較</h2><span class="small-badge">百分比 / 基點</span></div><div id="curve-table" class="table-wrap"></div></article>
+    </section>
+
+    <section id="view-data" class="view">
+      <div class="research-controls"><label>顯示資料 <select id="data-mode"><option value="levels">指數收市值與收益率 %</option><option value="changes">指數報酬率 % 與收益率變動 bp</option></select></label><span class="control-note">僅列出所選標的共同有資料的日期，可匯出完整選定期間。</span></div>
+      <article class="panel"><div class="panel-heading"><div><h2>研究數據</h2><p id="data-description">由最近日期開始排列。</p></div><div class="pagination"><button id="page-prev" class="icon-button" aria-label="上一頁">←</button><span id="page-label">1 / 1</span><button id="page-next" class="icon-button" aria-label="下一頁">→</button></div></div><div id="data-table" class="table-wrap"></div></article>
+      <article class="panel source-panel"><div class="panel-heading"><div><h2>資料完整度與來源</h2><p>檢查各序列的涵蓋日期、最新觀測與下載狀態。</p></div></div><div id="source-table" class="table-wrap"></div></article>
+    </section>
+    <footer class="workspace-footer"><span>FRED · Federal Reserve Bank of St. Louis</span><span id="sample-footer">共同日期對齊 · 不補缺值</span></footer>
+  </main>
+  <div id="loading-overlay" hidden><div class="loading-spinner"></div><strong id="loading-label">下載市場資料…</strong><span>資料會儲存在本機，之後可離線研究。</span></div>
+  <div id="toast" class="toast" hidden role="status"></div>
+  <dialog id="method-dialog"><div class="dialog-header"><div><div class="eyebrow">DATA & METHODOLOGY</div><h2>數據來源與計算說明</h2></div><button id="close-dialog" class="icon-button" aria-label="關閉說明">×</button></div><div class="dialog-body"><h3>免費資料</h3><p>從 FRED 官方公開 CSV 下載每日資料，無需 API Key。標普 500（SP500）、道指（DJIA）、納斯達克綜合指數（NASDAQCOM），以及 11 個名義美債固定年期收益率。</p><p>FRED 的標普 500 與道指每日歷史資料約有 10 年。三大指數為價格指數，不包含股息；美債資料為收益率，非單隻債券價格或債券總報酬。</p><h3>日期與缺值</h3><p>走勢及關聯研究只使用所選序列都有有效觀測的日期，不補假期或缺失值。每個變化區間的起點與終點對所有標的相同，因此假期前後可能跨多個日曆日。切換標的可能改變共同樣本。</p><h3>報酬率與基點</h3><p>指數報酬率 =（本期收市值 ÷ 前一共同日期收市值 − 1）× 100%。利率變動 =（本期收益率 − 前期收益率）× 100 bp。例如 4.00% 升至 4.10%，變動為 +10 bp。</p><h3>相關性、位移與回歸</h3><p>使用指數報酬率與利率變動計算 Pearson 相關係數。樣本少於 3 或變異為零時不顯示係數。滾動視窗需要完整的指定樣本數。正位移 k 比較利率變動(t) 與指數報酬(t+k)，單位為共同觀測區間。最強位移按相關係數絕對值選出；各位移的樣本數不同，屬探索結果。回歸線為普通最小平方法。</p><h3>本機快取</h3><p>資料下載後儲存在本機，4 小時內優先使用快取。「更新資料」會重新下載。連線失敗時，若有快取會顯示快取日期及狀態；完全沒有資料時會提示錯誤，不使用模擬資料。</p><h3>匯出</h3><p>「數據明細」可選原始水準或變化值後匯出；「收益率曲線」匯出曲線比較；「關聯研究」匯出變化值；「走勢總覽」匯出原始水準。CSV 使用 UTF-8，包含欄位單位。</p><div class="dialog-source-links"><button data-source="SP500">S&P 500 ↗</button><button data-source="DJIA">道指 ↗</button><button data-source="NASDAQCOM">納斯達克 ↗</button><button data-source="DGS10">美債收益率 ↗</button></div><p class="muted">如需公開發佈或商業再分發數據，請查閱各序列頁面的授權條款。</p></div></dialog>
+  <script src="../node_modules/plotly.js-dist-min/plotly.min.js"></script>
+  <script src="../lib/research.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

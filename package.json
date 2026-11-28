@@ -1,0 +1,22 @@
+{
+  "name": "treasury-equity-lab",
+  "productName": "美債股市研究室",
+  "version": "1.0.0",
+  "description": "A local desktop research workspace for US Treasury yields and US equity indices.",
+  "main": "desktop/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:desktop": "node scripts/desktop-smoke.cjs",
+    "build": "node scripts/package.cjs"
+  },
+  "dependencies": {
+    "plotly.js-dist-min": "4.1.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "44.6.0",
+    "playwright-core": "1.56.1"
+  }
+}
